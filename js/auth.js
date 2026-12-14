@@ -12,6 +12,42 @@ import { showToast } from './ui.js?v=8';
 
 let authenticating = false;
 let loadVersion = 0;
+const LOGIN_RETRY_DELAYS = [0, 700, 1500];
+
+function isNetworkFailure(error) {
+  const message = String(error?.message || error || '').toLowerCase();
+  return error?.name === 'AuthRetryableFetchError'
+    || message.includes('failed to fetch')
+    || message.includes('networkerror')
+    || message.includes('network request failed')
+    || message.includes('load failed');
+}
+
+async function signInWithRetry(password) {
+  let lastError;
+  for (let attempt = 0; attempt < LOGIN_RETRY_DELAYS.length; attempt++) {
+    const waitMs = LOGIN_RETRY_DELAYS[attempt];
+    if (waitMs) {
+      loginProgress(true, `Connection interrupted. Retrying ${attempt + 1}/${LOGIN_RETRY_DELAYS.length}…`);
+      await new Promise(resolve => setTimeout(resolve, waitMs));
+    }
+    try {
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email: SHARED_EMAIL,
+        password,
+      });
+      if (!error) return;
+      if (!isNetworkFailure(error)) throw new Error(error.message);
+      lastError = error;
+    } catch (error) {
+      if (!isNetworkFailure(error)) throw error;
+      lastError = error;
+    }
+  }
+  console.warn('Supabase login network failure:', lastError);
+  throw new Error('Could not reach the cloud service. Check your internet connection or DNS, then retry.');
+}
+
 function loginProgress(busy, message = 'Signing in…') {
   authenticating = busy;
   const button = document.getElementById('online-login-btn');
@@ -51,11 +87,7 @@ export async function loginOnline(password, actorName) {
 
   try {
     setActorName(actorName);
-    const { error } = await supabaseClient.auth.signInWithPassword({
-      email: SHARED_EMAIL,
-      password,
-    });
-    if (error) throw new Error(error.message);
+    await signInWithRetry(password);
 
     openOnlineApp();
     document.getElementById('login-password').value = '';
