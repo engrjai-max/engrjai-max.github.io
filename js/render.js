@@ -3,6 +3,7 @@
 // ============================================================
 
 import { state } from './state.js?v=8';
+import { setupAssignmentFilters, refreshAssignmentFilters, visibleItems } from './assignments.js?v=11';
 import { setSyncStatus, updateOnlineItem, updateOfflineItem, getOfflineItems } from './database.js?v=8';
 import { uploadImage } from './storage.js?v=8';
 import { loadOnlineDataAndRender } from './auth.js?v=8';
@@ -46,8 +47,10 @@ export async function refreshData() {
 }
 
 // ── Main render ───────────────────────────────────────────
+setupAssignmentFilters(renderAll);
+
 export function renderAll() {
-  const { punchItems, currentFilter, selectedSet } = state;
+  const { punchItems, selectedSet } = state;
 
   document.getElementById('cnt-open').innerText = punchItems.filter(i => i.status !== 'CLOSED' && i.status !== 'VOIDED').length;
   document.getElementById('cnt-verify').innerText = punchItems.filter(i => i.status === 'FOR VERIFICATION').length;
@@ -55,9 +58,12 @@ export function renderAll() {
   document.getElementById('cnt-prog').innerText = punchItems.filter(i => i.status === 'IN PROGRESS').length;
   document.getElementById('cnt-done').innerText = punchItems.filter(i => i.status === 'CLOSED').length;
 
-  const filtered = currentFilter === 'all'
-    ? punchItems
-    : punchItems.filter(i => i.status === currentFilter);
+  refreshAssignmentFilters();
+  const filtered = visibleItems();
+  const ids = new Set(filtered.map(item => item.id));
+  for (const id of selectedSet) if (!ids.has(id)) selectedSet.delete(id);
+  const count = document.getElementById('match-count');
+  if (count) count.textContent = filtered.length + ' of ' + punchItems.length;
 
   const container = document.getElementById('list');
   if (!filtered.length) {
@@ -95,6 +101,8 @@ export function renderAll() {
         <div class="item-details">
           <div class="item-desc"><span class="badge badge-gray">${formatItemNumber(item)}</span> ${escapeHtml(item.desc)}</div>
           <div class="item-meta">
+            ${item.discipline ? `<span class="badge trade">${escapeHtml(item.discipline)}</span>` : ''}
+            ${(item.subcontractors || []).map(name => `<span class="badge contractor">${escapeHtml(name)}</span>`).join('')}
             <span class="badge badge-gray">📍 ${escapeHtml(item.location)}</span>
             <span class="badge ${priClass}">⚠️ ${priLabel}</span>
             <span class="badge ${statusClass}">${item.status}</span>
@@ -220,8 +228,8 @@ function attachDynamicEvents() {
 export function updateSelectAllUI() {
   const btn = document.getElementById('selectAllBtn');
   if (!btn) return;
-  const { punchItems, currentFilter, selectedSet } = state;
-  const filtered = currentFilter === 'all' ? punchItems : punchItems.filter(i => i.status === currentFilter);
+  const { selectedSet } = state;
+  const filtered = visibleItems();
   const allSelected = filtered.length && filtered.every(i => selectedSet.has(i.id));
   btn.innerText = allSelected ? '☑ Deselect All' : '☐ Select All';
 }
