@@ -3,6 +3,7 @@
 // ============================================================
 
 import { state, getLastInspectionDate, todayISO } from './state.js?v=8';
+import { openAssignments, readAssignments, visibleItems } from './assignments.js?v=11';
 import { deleteOnlineItems, deleteOfflineItems, getOfflineItems, updateOnlineItem, updateOfflineItem } from './database.js?v=8';
 import { loadOnlineDataAndRender } from './auth.js?v=8';
 import { verifyCurrentUserPassword } from './auth.js?v=8';
@@ -23,6 +24,7 @@ export function showToast(msg) {
 
 // ── Add Sheet ─────────────────────────────────────────────
 export function openAdd() {
+  openAssignments('f');
   setVal('f-date', getLastInspectionDate() || todayISO());
   document.getElementById('add-backdrop').classList.add('open');
   document.getElementById('add-sheet').classList.add('open');
@@ -50,6 +52,7 @@ export function openEditSheet() {
     }
 
     state.editingId = item.id;
+    openAssignments('e', item);
     setVal('e-desc',  item.desc || '');
     setVal('e-loc',   item.location || '');
     setVal('e-date',  (item.inspectionDate || '').slice(0, 10));
@@ -93,11 +96,12 @@ export async function saveEdit() {
   btn.innerText = 'Saving…';
 
   try {
-    const updates = { desc, location: loc, remarks: notes };
+    const assignments = readAssignments('e');
+    const updates = { desc, location: loc, remarks: notes, ...assignments };
     if (dateEl) updates.inspectionDate = date; // only touch date if the field actually exists on this page
 
     if (state.currentMode === 'online') {
-      const onlineUpdates = { description: desc, location: loc, remarks: notes };
+      const onlineUpdates = { description: desc, location: loc, remarks: notes, ...assignments };
       if (dateEl) onlineUpdates.inspection_date = date;
       await updateOnlineItem(id, onlineUpdates);
     } else {
@@ -134,10 +138,8 @@ export function closePreviewModal() {
 
 // ── Select-all toggle ─────────────────────────────────────
 export function selectAllToggle() {
-  const { punchItems, currentFilter, selectedSet } = state;
-  const filtered = currentFilter === 'all'
-    ? punchItems
-    : punchItems.filter(i => i.status === currentFilter);
+  const { selectedSet } = state;
+  const filtered = visibleItems();
   const allSelected = filtered.length && filtered.every(i => selectedSet.has(i.id));
   filtered.forEach(i => allSelected ? selectedSet.delete(i.id) : selectedSet.add(i.id));
   renderAll();
