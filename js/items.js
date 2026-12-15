@@ -3,6 +3,7 @@
 // ============================================================
 
 import { state, rememberInspectionDate } from './state.js?v=8';
+import { readAssignments } from './assignments.js?v=11';
 import { setSyncStatus, addOnlineItem, addOfflineItem, getOfflineItems } from './database.js?v=8';
 import { loadOnlineDataAndRender } from './auth.js?v=8';
 import { renderAll } from './render.js?v=8';
@@ -30,9 +31,10 @@ export async function createNewItem() {
   progDiv.style.display = 'block';
 
   try {
+    const fields = { desc, location: loc, priority: pri, status, remarks: notes, inspectionDate: date, ...readAssignments('f') };
     if (state.currentMode === 'online') {
       setSyncStatus('syncing');
-      await addOnlineItem({ desc, location: loc, priority: pri, status, remarks: notes, inspectionDate: date }, file);
+      await addOnlineItem(fields, file);
       await loadOnlineDataAndRender();
     } else {
       const base64 = await new Promise(res => {
@@ -40,7 +42,7 @@ export async function createNewItem() {
         rd.onload = () => res(rd.result);
         rd.readAsDataURL(file);
       });
-      await addOfflineItem({ desc, location: loc, priority: pri, status, remarks: notes, inspectionDate: date }, base64);
+      await addOfflineItem(fields, base64);
       state.punchItems = await getOfflineItems();
       renderAll();
     }
