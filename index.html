@@ -13,7 +13,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
 
   <!-- Styles -->
-  <link rel="stylesheet" href="css/styles.css?v=11">
+  <link rel="stylesheet" href="css/styles.css?v=12">
   <link rel="stylesheet" href="css/archivo.css">
 </head>
 <body>
@@ -222,6 +222,55 @@
     <button class="submit-btn" id="saveEditBtn">Save Changes</button>
   </div>
 
+  <dialog id="bulk-edit" aria-labelledby="bulk-title">
+    <div class="audit-title-row">
+      <h2 class="sheet-title" id="bulk-title">Edit selected items</h2>
+      <button class="select-btn" type="button" id="bulk-cancel">Cancel</button>
+    </div>
+    <p class="safety-copy" id="bulk-count"></p>
+    <div id="bulk-fields">
+      <div class="form-grid">
+        <div class="field">
+          <label for="bulk-discipline">Discipline</label>
+          <select id="bulk-discipline">
+            <option value="">Keep current</option><option>CSA</option><option>MEPF</option>
+            <option value="clear">Clear discipline</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bulk-priority">Priority</label>
+          <select id="bulk-priority">
+            <option value="">Keep current</option>
+            <option value="H">High</option><option value="M">Medium</option><option value="L">Low</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="bulk-action">Subcontractors</label>
+        <select id="bulk-action">
+          <option value="">Keep current</option>
+          <option value="add">Add to existing tags</option>
+          <option value="remove">Remove specific tags</option>
+          <option value="replace">Replace all tags</option>
+          <option value="clear">Clear all tags</option>
+        </select>
+      </div>
+      <div id="bulk-assignments" hidden></div>
+      <div class="field">
+        <label for="bulk-location">Location (room or floor)</label>
+        <input id="bulk-location" type="text" placeholder="Keep current">
+      </div>
+      <div class="field">
+        <label for="bulk-date">Inspection date (leave blank to keep current)</label>
+        <input id="bulk-date" type="date">
+      </div>
+    </div>
+    <div id="bulk-preview" hidden></div>
+    <p id="bulk-error" role="alert"></p>
+    <button class="submit-btn" id="bulk-save" type="button">Review changes</button>
+    <button class="select-btn" id="bulk-back" type="button" hidden>Back to editing</button>
+  </dialog>
+
   <!-- Export Sheet -->
   <div class="sheet-backdrop" id="exp-backdrop"></div>
   <div class="sheet" id="exp-sheet">
@@ -270,10 +319,10 @@
 <!-- App entry point (ES module) -->
 <script type="importmap">
 {"imports":{
-  "./js/render.js?v=8":"./js/render.js?v=11",
-  "./js/ui.js?v=8":"./js/ui.js?v=11",
+  "./js/render.js?v=8":"./js/render.js?v=12",
+  "./js/ui.js?v=8":"./js/ui.js?v=12",
   "./js/items.js?v=8":"./js/items.js?v=11",
-  "./js/database.js?v=8":"./js/database.js?v=11",
+  "./js/database.js?v=8":"./js/database.js?v=12",
   "./js/storage.js?v=8":"./js/storage.js?v=9",
   "./js/auth.js?v=8":"./js/auth.js?v=10",
   "./js/pdf.js?v=8":"./js/pdf.js?v=9",
