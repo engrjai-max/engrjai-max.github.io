@@ -3,6 +3,7 @@
 // ============================================================
 
 import { supabaseClient, uploadImage, deleteImage, getImageUrl, getOfflineItems, saveOfflineItems } from './storage.js?v=8';
+import { rememberLocalNames } from './assignments.js?v=11';
 import { state } from './state.js?v=8';
 import { recordAudit } from './audit.js?v=8';
 import { STORAGE_BUCKET } from './config.js?v=8';
@@ -28,6 +29,8 @@ export async function fetchOnlineItems(onItems) {
     desc:            item.description,
     location:        item.location,
     priority:        item.priority,
+    discipline:      item.discipline || null,
+    subcontractors:  item.subcontractors || [],
     status:          item.status,
     remarks:         item.remarks,
     inspectionDate:  item.inspection_date,
@@ -69,6 +72,8 @@ export async function addOnlineItem(itemData, file) {
       description:       itemData.desc,
       location:          itemData.location,
       priority:          itemData.priority,
+      discipline:        itemData.discipline || null,
+      subcontractors:    itemData.subcontractors || [],
       status:            itemData.status,
       remarks:           itemData.remarks || '',
       inspection_date:   itemData.inspectionDate || null,
@@ -88,6 +93,8 @@ export async function addOnlineItem(itemData, file) {
     desc:            data.description,
     location:        data.location,
     priority:        data.priority,
+    discipline:      data.discipline || null,
+    subcontractors:  data.subcontractors || [],
     status:          data.status,
     remarks:         data.remarks,
     inspectionDate:  data.inspection_date,
@@ -170,6 +177,8 @@ export async function addOfflineItem(itemData, base64Image) {
     desc:            itemData.desc,
     location:        itemData.location,
     priority:        itemData.priority,
+    discipline:      itemData.discipline || null,
+    subcontractors:  itemData.subcontractors || [],
     status:          itemData.status,
     remarks:         itemData.remarks || '',
     inspectionDate:  itemData.inspectionDate || '',
@@ -180,6 +189,7 @@ export async function addOfflineItem(itemData, base64Image) {
   };
   items.unshift(newItem);
   await saveOfflineItems(items);
+  rememberLocalNames(newItem.subcontractors);
   await recordAudit('create', newId, { description: newItem.desc, location: newItem.location });
   return newItem;
 }
@@ -192,6 +202,7 @@ export async function updateOfflineItem(id, updates) {
     const changes = Object.fromEntries(Object.entries(updates).map(([field, value]) => [field, { from: previous[field], to: value }]));
     items[idx] = { ...items[idx], ...updates };
     await saveOfflineItems(items);
+    rememberLocalNames(updates.subcontractors);
     await recordAudit('update', id, { description: items[idx].desc, changes });
   }
 }
