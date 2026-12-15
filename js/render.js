@@ -229,6 +229,8 @@ export function updateSelectAllUI() {
   const btn = document.getElementById('selectAllBtn');
   if (!btn) return;
   const { selectedSet } = state;
+  const edit = document.getElementById('editSelectedBtn');
+  if (edit) edit.textContent = selectedSet.size > 1 ? '✏️ Edit (' + selectedSet.size + ')' : '✏️ Edit';
   const filtered = visibleItems();
   const allSelected = filtered.length && filtered.every(i => selectedSet.has(i.id));
   btn.innerText = allSelected ? '☑ Deselect All' : '☐ Select All';
