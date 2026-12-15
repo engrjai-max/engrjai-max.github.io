@@ -221,10 +221,19 @@ export async function deleteOfflineItems(ids) {
 // ── Realtime subscription ─────────────────────────────────
 export function subscribeToRealtime(onUpdate) {
   if (state.realtimeChannel) supabaseClient.removeChannel(state.realtimeChannel);
-  state.realtimeChannel = supabaseClient
+  // Supabase sends one event per row, including during a single bulk save.
+  let pending;
+  const scheduleRefresh = () => {
+    clearTimeout(pending);
+    pending = setTimeout(() => {
+      if (state.currentMode === 'online' && state.realtimeChannel === channel) onUpdate();
+    }, 400);
+  };
+  const channel = supabaseClient
     .channel('punch_items_changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'punch_items' }, () => onUpdate())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'punch_items' }, scheduleRefresh)
     .subscribe();
+  state.realtimeChannel = channel;
 }
 
 // re-export for other modules
