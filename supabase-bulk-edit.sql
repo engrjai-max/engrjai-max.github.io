@@ -53,8 +53,8 @@ begin
       into changes from jsonb_object_keys(patch) k where prior->k is distinct from actual->k;
     if changes is not null then
       insert into public.punch_item_audit(actor_name, session_id, action, item_id, details)
-        values (btrim(editor_name), editor_session, 'bulk_update', old_item.id,
-          jsonb_build_object('description', 'PL-' || lpad(old_item.item_number::text,
+        values (btrim(editor_name), editor_session, 'update', old_item.id,
+          jsonb_build_object('bulk', true, 'description', 'Bulk edit · PL-' || lpad(old_item.item_number::text,
             greatest(4,length(old_item.item_number::text)),'0') || ' ' || old_item.description, 'changes', changes));
       changed := changed + 1;
     end if;
