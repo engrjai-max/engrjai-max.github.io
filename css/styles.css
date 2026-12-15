@@ -204,6 +204,25 @@ body {
 }
 
 /* ── List / Items ── */
+.assignment-filters, .new-tag, .tag-list { display:flex; align-items:center; gap:8px; }
+.assignment-filters { padding:10px 16px; flex-wrap:wrap; }
+.assignment-filters select { width:auto; max-width: min(55%, 320px); font-size:13px; padding:7px; }
+.assignment-filters output, .field small { color:var(--text2); font-size:12px; }
+.assignment-filters select.active { border-color:var(--accent); color:var(--accent); }
+.field select.discipline, .field select.roster { margin-top:5px; }
+.new-tag input { min-width:0; }
+.new-tag button { padding:10px 14px; white-space:nowrap; }
+.tag-list { flex-wrap:wrap; }
+.tag-list:not(:empty) { margin-top:8px; }
+.badge.trade { background:#e0e7ff; color:#3730a3; font-weight:700; }
+.badge.contractor { background:#ccfbf1; color:#115e59; overflow-wrap:anywhere; max-width:100%; }
+.tag-list button { padding:7px 12px; border:0; cursor:pointer; font-size:13px; }
+@media (max-width:600px) {
+  .assignment-filters select { min-width:0; flex:1 1 40%; }
+  .assignment-filters select + select { flex-basis:53%; }
+  .item-row .item-details { min-width:calc(100% - 32px); }
+  .item-row .status-pri-select { flex-wrap:wrap; max-width:100%; }
+}
 .list { padding: 0 16px 80px; }
 .item {
   background: var(--surface);
