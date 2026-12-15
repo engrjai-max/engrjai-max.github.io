@@ -9,6 +9,7 @@ import { loadOnlineDataAndRender } from './auth.js?v=8';
 import { verifyCurrentUserPassword } from './auth.js?v=8';
 import { renderAll, updateSelectAllUI, refreshData, escapeHtml } from './render.js?v=8';
 import { fetchAuditEntries } from './audit.js?v=8';
+import { openBulkEdit } from './bulk-edit.js?v=12';
 
 // Safe DOM helpers — never throw if an element is missing (e.g. stale cached HTML)
 function $(id) { return document.getElementById(id); }
@@ -41,10 +42,8 @@ export function closeAdd() {
 export function openEditSheet() {
   try {
     const ids = Array.from(state.selectedSet);
-    if (ids.length !== 1) {
-      alert(ids.length === 0 ? 'Select an item to edit.' : 'Select only one item to edit at a time.');
-      return;
-    }
+    if (!ids.length) return alert('Select an item to edit.');
+    if (ids.length > 1) return openBulkEdit();
     const item = state.punchItems.find(i => String(i.id) === String(ids[0]));
     if (!item) {
       alert('Could not find the selected item. Try refreshing and selecting again.');
@@ -208,8 +207,9 @@ export async function openAuditLog() {
       const changes = Object.entries(details.changes || {}).map(([field, values]) => {
         const readableField = field.replaceAll('_', ' ');
         if (/photo|path/i.test(field)) return readableField;
-        const before = values?.from ?? '—';
-        const after = values?.to ?? '—';
+        const format = value => Array.isArray(value) ? value.join(', ') || '—' : value ?? '—';
+        const before = format(values?.from);
+        const after = format(values?.to);
         return `${readableField}: ${before} → ${after}`;
       });
       const action = String(entry.action || 'update').replaceAll('_', ' ');

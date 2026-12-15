@@ -311,6 +311,29 @@ select.small-select {
   overflow-y: auto;
 }
 .sheet.open { transform: translateY(0); }
+#editSelectedBtn { white-space: nowrap; }
+#bulk-edit {
+  width: min(540px, calc(100% - 24px));
+  max-height: 90dvh;
+  margin: auto;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+}
+#bulk-edit::backdrop { background: rgba(0,0,0,.5); }
+#bulk-edit :is(input,select,.select-btn) { color: var(--text); min-width: 0; }
+#bulk-edit .form-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#bulk-edit .field { min-width: 0; }
+#bulk-edit .new-tag[hidden] { display: none; }
+#bulk-edit .select-btn { min-height: 36px; }
+#bulk-preview { max-height: 48dvh; overflow: auto; overflow-wrap: anywhere; }
+#bulk-preview article { padding: 10px 0; font-size: 14px; border-top: 1px solid var(--border); }
+#bulk-preview p { margin-top: 4px; line-height: 1.45; }
+#bulk-error { color: var(--red); font-size: 14px; margin-bottom: 12px; }
+#bulk-back { margin-top: 10px; width: 100%; }
+#bulk-edit button:disabled { opacity: .65; cursor: wait; }
 .sheet-handle {
   width: 36px; height: 4px;
   background: var(--border2);
